@@ -19,18 +19,20 @@ import TabItem from '@theme/TabItem';
 
 ## What is ai-skills?
 
-**ai-skills** is a native CLI tool for managing reusable prompt skills for AI coding agents. It can install and manage AI agent skills (`SKILL.md`) and provides commands to install, list, read, update, sync, and remove skills across project-local and global directories for multiple AI agents.
+**ai-skills** is a native CLI tool for managing reusable prompt skills for AI coding agents. It can install and manage AI agent skills (`SKILL.md`) and provides commands to install, list, read, search, update, sync, remove, and clean up skills across project-local and global directories for multiple AI agents.
 
 Built with Scala 3 and Scala Native, it compiles to a standalone binary with no JVM or Node.js runtime required.
 
 ### Why ai-skills?
 
-AI coding agents like Claude, Cursor, Codex, Gemini, Windsurf, and Copilot each support skills (reusable prompt instructions), but they store them in different directories. **ai-skills** gives you a single tool to:
+AI coding agents like Claude, Cursor, Codex, Antigravity, Gemini, Windsurf, and Copilot each support skills (reusable prompt instructions), but they store them in different directories. **ai-skills** gives you a single tool to:
 
 - **Install** skills from GitHub repos, Git URLs, or local directories
 - **Search** the skills.sh and agentskill.sh marketplaces, or your own installed skills
 - **Sync** skills across multiple agents with one command
-- **Update** your skills from their original sources, skipping unchanged ones and keeping local edits
+- **Update** your skills from their original sources, skipping unchanged ones and asking before it overwrites local edits
+- **Clean up** the skills that their source no longer has
+- **Keep skill groups**, so Claude Code and Codex show grouped skills as `group:skill`
 - **Manage** skills consistently across project and global scopes
 
 <iframe width="100%" style={{"aspect-ratio": "12 / 9"}}
@@ -110,6 +112,8 @@ aiskills list                 # Prompts for scope and agent(s)
 aiskills read                 # Prompts for scope, agent(s), and skill(s)
 aiskills sync                 # Guided wizard for source/target selection
 aiskills remove               # Prompts for scope, agent(s), and skill(s)
+aiskills update               # Prompts for scope, and asks before it overwrites local edits
+aiskills cleanup              # Prompts for scope, then for the orphaned skills to remove
 ```
 
 For scripting and CI/CD, non-interactive mode is also available - see each command's documentation for the full set of flags.
@@ -172,7 +176,7 @@ This outputs the skill content to stdout, intended for AI agents to consume.
 aiskills update
 ```
 
-Checks each skill against its original source and replaces only the ones that changed. Skills you edited locally are kept. Use `--force` to update regardless. See [`update`](commands/update.md) for the result lines.
+Checks each skill against its original source and replaces only the ones that changed. For a skill that you edited locally, `update` asks whether to keep or overwrite your edits. Use `--overwrite-local` to overwrite local edits without a prompt, or `--force` to update all skills regardless. See [`update`](commands/update.md) for the result lines.
 
 ### 6. Sync skills between agents
 
@@ -195,3 +199,11 @@ aiskills remove
 ```
 
 Opens an interactive prompt to select skills for removal.
+
+### 8. Clean up skills that their source no longer has
+
+```bash
+aiskills cleanup
+```
+
+Checks the source of each installed skill and removes the skills that their source no longer has, after you select and confirm them. See [`cleanup`](commands/cleanup.md).

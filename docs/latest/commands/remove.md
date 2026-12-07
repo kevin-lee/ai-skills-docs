@@ -45,7 +45,24 @@ aiskills remove commit --agent claude,cursor --project           # Project, Clau
 aiskills remove commit --agent claude,cursor,windsurf --global   # Global, multiple agents
 aiskills remove commit --agent all --project                     # Project, all agents
 aiskills remove commit --agent all --project --global            # Everywhere, all agents
+aiskills remove document-skills:pdf --agent all --project        # A skill in a group (group:skill)
+aiskills remove document-skills --agent all --project            # All skills in a group
 ```
+
+## Skill Groups
+
+A skill name can be `skill`, `group:skill` or `group`. A name that is in more than one group is an error that lists the choices.
+
+- In the Claude and Codex directories, `remove` deletes a group folder when its last skill is removed.
+- `remove` refuses to remove a skill without a group from a Claude or Codex folder that also holds a group with the same name. Remove it by hand.
+
+See [Skill Groups](../skill-groups.md).
+
+## Antigravity and Universal
+
+The Antigravity project folder `.agents/skills/` is the same folder as Universal. Removing a project skill for Antigravity also removes it for Universal, and updates the project `AGENTS.md`.
+
+To remove the skills that their source no longer has, use [`cleanup`](./cleanup.md).
 
 ## Options
 
@@ -58,7 +75,7 @@ aiskills remove commit --agent all --project --global            # Everywhere, a
 
 ### Valid Agent Names
 
-`universal`, `claude`, `cursor`, `codex`, `gemini`, `windsurf`, `copilot`, or `all`
+`universal`, `claude`, `cursor`, `codex`, `antigravity`, `gemini`, `windsurf`, `copilot`, or `all`
 
 ## Validation
 

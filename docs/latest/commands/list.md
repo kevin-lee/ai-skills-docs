@@ -52,7 +52,7 @@ aiskills list --agent all --project --global     # Both scopes, all agents
 
 ### Valid Agent Names
 
-`universal`, `claude`, `cursor`, `codex`, `gemini`, `windsurf`, `copilot`, or `all`
+`universal`, `claude`, `cursor`, `codex`, `antigravity`, `gemini`, `windsurf`, `copilot`, or `all`
 
 ## Output
 
@@ -83,6 +83,8 @@ Available Skills:
 
 Summary: 2 project, 0 global (2 total)
 ```
+
+A skill in a [group](../skill-groups.md) is shown as `group:skill`, for example `document-skills:pdf`. A skill in the Antigravity project folder is shown one time, because that folder is the same as Universal. See [Shared Project Folder with Universal](../supported-agents.md#shared-project-folder-with-universal).
 
 See [`read`](./read.md) for the meaning of each metadata field. `commit`, `sourceHash` and `checkedAt` are shown only when they are recorded.
 

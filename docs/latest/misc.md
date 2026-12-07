@@ -24,11 +24,12 @@ When you install a skill using ai-skills, a `.aiskills.json` file is automatical
   "sourceHash" : "5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e",
   "installedHash" : "5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e",
   "installedAt" : "2026-09-27T12:00:00.000Z",
-  "checkedAt" : "2026-09-28T09:30:00.000Z"
+  "checkedAt" : "2026-09-28T09:30:00.000Z",
+  "group" : null
 }
 ```
 
-This metadata enables the [`update`](commands/update.md) command to check skills against their original source and re-fetch the ones that changed. You do not need to create or edit this file manually - it is managed by ai-skills.
+This metadata enables the [`update`](commands/update.md) command to check skills against their original source and re-fetch the ones that changed, and the [`cleanup`](commands/cleanup.md) command to find the skills that their source no longer has. You do not need to create or edit this file manually - it is managed by ai-skills.
 
 ### Field Reference
 
@@ -47,6 +48,7 @@ This metadata enables the [`update`](commands/update.md) command to check skills
 | `installedHash` | The Git tree hash of the installed files when ai-skills last wrote them. `null` means not recorded   |
 | `installedAt`   | ISO-8601 timestamp of when ai-skills last installed or updated the skill's files                     |
 | `checkedAt`     | When [`update`](commands/update.md) last checked the skill. Written for global skills only           |
+| `group`         | The [skill group](skill-groups.md) from the source repository's plugin manifest, e.g. `document-skills`. `null` means no group |
 
 ### Version Hashes
 
@@ -56,6 +58,8 @@ This metadata enables the [`update`](commands/update.md) command to check skills
 - For a local source, and for `installedHash`, the folder is hashed as it is on disk. The top-level `.aiskills.json`, `.DS_Store`, `Thumbs.db` and `desktop.ini` at any depth, and `.git` are left out. Line endings are normalized, so CRLF and LF copies hash the same.
 - `installedHash` is recomputed only when ai-skills writes the skill's files. If the files no longer match it, [`update`](commands/update.md#local-changes) treats the skill as locally changed.
 - A source folder that contains a symbolic link has no version, because the link may point outside the folder. Without `git`, no version is recorded either. Such skills are updated on every run.
+
+`group` is `null` in records written by 2.11.0 or earlier, and an old `.aiskills.json` without `group` still loads.
 
 `commit`, `sourceHash`, `installedHash` and `checkedAt` are `null` in records written by 2.10.0 or earlier. The next update records them, so no migration is needed.
 

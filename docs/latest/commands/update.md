@@ -6,7 +6,7 @@ title: update
 
 # update
 
-Update installed skills from their original source. A skill whose source has not changed is left untouched, and local edits are never overwritten unless you pass `--force`.
+Update installed skills from their original source. A skill whose source has not changed is left untouched. Local edits are overwritten only when you select **Overwrite** in the prompt, or pass `--overwrite-local` or `--force`.
 
 ## Synopsis
 
@@ -29,8 +29,14 @@ Checks every installed skill that has source metadata and replaces only the ones
 ```bash
 aiskills update commit                       # Update a single skill
 aiskills update commit review-pr             # Update specific skills
+aiskills update document-skills:pdf          # Update one skill in a group
+aiskills update document-skills              # Update all skills in a group
+aiskills update --overwrite-local            # Overwrite locally edited skills, update the others normally
+aiskills update --overwrite-local commit     # Overwrite the local changes of one skill
 aiskills update --force commit               # Update even if unchanged or locally edited
 ```
+
+A skill name can be `skill`, `group:skill` or `group`. See [Names in Commands](../skill-groups.md#names-in-commands).
 
 ### Choose the Scope
 
@@ -48,13 +54,14 @@ Without terminal input (for example in Continuous Integration (CI)) and without 
 
 ## Options
 
-| Flag        | Short | Description                                                 |
-|-------------|-------|-------------------------------------------------------------|
-| `--force`   | `-f`  | Update even when a skill is up to date or has local changes |
-| `--project` | `-p`  | Update project skills only                                  |
-| `--global`  | `-g`  | Update global skills only                                   |
+| Flag                | Short | Description                                                                                      |
+|---------------------|-------|--------------------------------------------------------------------------------------------------|
+| `--overwrite-local` |       | Overwrite the skills with local changes. Other skills are updated only when their source changed |
+| `--force`           | `-f`  | Update even when a skill is up to date or has local changes                                      |
+| `--project`         | `-p`  | Update project skills only                                                                       |
+| `--global`          | `-g`  | Update global skills only                                                                        |
 
-Use both `--project` and `--global` to update both scopes without a prompt.
+Use both `--project` and `--global` to update both scopes without a prompt. `--force` wins over `--overwrite-local`, because `--force` already replaces all skills.
 
 ## How It Works
 
@@ -81,27 +88,59 @@ A skill's version is the Git tree hash of its own folder, not the repository com
 |-------------------------|---------------------------|-----------------------------------------------|
 | Unchanged               | Unchanged or not recorded | **Up to date** - the files are left untouched |
 | Changed or not recorded | Unchanged or not recorded | **Updated** - the skill is replaced           |
-| Any                     | Edited locally            | **Local changes** - the edits are kept        |
+| Any                     | Edited locally            | **Local changes** - the edits are kept, unless you overwrite them. See [Local Changes](#local-changes) |
 
-With `--force`, every skill is **Updated** regardless of this table.
+With `--force`, every skill is **Updated** regardless of this table. With `--overwrite-local`, every skill with local changes is **Updated**, and the other skills follow this table.
 
 See [Version Hashes](../misc.md#version-hashes) for how the hashes are computed.
 
 ### Local Changes
 
-A locally edited skill is never overwritten without `--force`. The result line says why it was kept:
+A skill with local changes is kept unless you choose to overwrite it.
 
-| Detail                                              | Meaning                                  |
-|-----------------------------------------------------|------------------------------------------|
-| `source unchanged`                                  | Only the installed copy changed          |
-| `source updated - use --force to overwrite`         | The source changed as well               |
-| `source version unknown - use --force to overwrite` | The source version could not be computed |
+#### Interactive Prompt
 
-To replace the edited copy with the source:
+With terminal input, `update` asks for each skill with local changes whose source changed or whose source version is unknown:
+
+```
+? commit (global, Claude): ~/.claude/skills has local changes (source updated). Overwrite them? ›
+  ‣ Keep                     - keep the local changes
+    Overwrite                - replace with the source
+    Keep all remaining       - keep the local changes of all remaining skills with a new source
+    Overwrite all remaining  - overwrite the local changes of all remaining skills with a new source
+```
+
+- **Keep** (default): keep the local changes.
+- **Overwrite**: replace the skill with the source.
+- **Keep all remaining**: keep the local changes of this skill and of all remaining skills that the prompt asks about.
+- **Overwrite all remaining**: overwrite this skill and all remaining skills that the prompt asks about.
+
+`update` does not ask about a skill with local changes whose source is unchanged. It keeps the skill, and the result line shows how to overwrite it.
+
+Ctrl+C stops `update`. The skills that were updated before it stay updated, and the remaining skills are not changed. Without terminal input (piped or CI runs), the skills with local changes are kept and no prompt is shown.
+
+#### `--overwrite-local`
+
+`--overwrite-local` overwrites the skills with local changes without a prompt. It also overwrites a skill whose source is unchanged, so the skill goes back to the source version. The skills without local changes are handled as usual: an up-to-date skill stays untouched, and a skill whose source changed is updated.
 
 ```bash
-aiskills update --force <skill-name>
+aiskills update --overwrite-local           # Overwrite all skills with local changes
+aiskills update --overwrite-local commit    # Overwrite the local changes of one skill
 ```
+
+`--force` also overwrites local changes, but it replaces every target skill, also the skills that are up to date.
+
+#### Result Line
+
+The result line of a kept skill says why it was kept:
+
+| Detail                                                        | Meaning                                  |
+|---------------------------------------------------------------|------------------------------------------|
+| `source unchanged - use --overwrite-local to overwrite`       | Only the installed copy changed          |
+| `source updated - use --overwrite-local to overwrite`         | The source changed as well               |
+| `source version unknown - use --overwrite-local to overwrite` | The source version could not be computed |
+
+The result line of a skill whose local changes were replaced ends with `local changes overwritten`. See [Output](#output).
 
 ### Skills Without a Recorded Version
 
@@ -168,7 +207,7 @@ The following skills are skipped during update. Each gets a `🟥 Skipped:` resu
 |------------------------------------------------|----------------------------------------------------------------|
 | No source metadata (`.aiskills.json` missing)  | Re-install the skill once to enable updates                    |
 | Local source path no longer exists             | Restore the source directory or re-install from a new location |
-| `SKILL.md` missing at the recorded source path | Check that the source repository still contains the skill      |
+| `SKILL.md` missing at the recorded source path | Check that the source repository still contains the skill. Run [`cleanup`](./cleanup.md) to remove the skills that their source no longer has |
 | Missing repo URL in metadata                   | Re-install the skill                                           |
 | Git clone failed                               | Check network connectivity and repository access               |
 | Recorded branch no longer exists               | Accept the switch to the default branch, or re-install with a branch that exists |
@@ -183,18 +222,18 @@ Every skill gets one result line with a status, and a summary follows:
 ```
 ✅ Updated:       2020-hindsight-scala (global, Claude): ~/.claude/skills (1a2b3c4 → 5d6e7f8)
 🟩 Up to date:    pr-analysis (global, Claude): ~/.claude/skills
-🟨 Local changes: riper-5 (global, Claude): ~/.claude/skills (source unchanged)
-🟨 Local changes: archify (global, Claude): ~/.claude/skills (source updated - use --force to overwrite)
+🟨 Local changes: riper-5 (global, Claude): ~/.claude/skills (source unchanged - use --overwrite-local to overwrite)
+🟨 Local changes: archify (global, Claude): ~/.claude/skills (source updated - use --overwrite-local to overwrite)
 🟥 Skipped:       foo (global, Claude): ~/.claude/skills (git clone failed)
 Summary: 1 updated, 1 up to date, 2 local changes, 1 skipped (5 total)
 Local changes (2): riper-5, archify
-Run `aiskills update --force <skill-name>` to overwrite local changes.
+Run `aiskills update --overwrite-local` to overwrite all local changes, or `aiskills update --overwrite-local <skill-name>` to overwrite some of them.
 Clone failed (1): foo
 ```
 
 | Status             | Meaning                                                                          |
 |--------------------|----------------------------------------------------------------------------------|
-| ✅ `Updated`       | The source changed, or `--force` was used, so the skill was replaced             |
+| ✅ `Updated`       | The source changed, or its local changes were overwritten, or `--force` was used, so the skill was replaced |
 | 🟩 `Up to date`    | The source is unchanged, so the skill's files were left untouched                |
 | 🟨 `Local changes` | The installed files were edited, so they were kept                               |
 | 🟥 `Skipped`       | The skill could not be checked or updated. See [Skipped Skills](#skipped-skills) |
@@ -207,6 +246,8 @@ An updated skill's result line shows its version change:
 | `unrecorded → 5d6e7f8` | No version was recorded before, typically for a skill installed by 2.10.0 or earlier |
 | `forced`               | `--force` replaced a skill whose source is unchanged                                 |
 | `version unknown`      | The new version could not be computed                                                |
+| `local changes overwritten` | The local changes were overwritten and the source is unchanged                  |
+| `1a2b3c4 → 5d6e7f8, local changes overwritten` | The local changes were overwritten and the source changed   |
 
 After the summary, skills that need attention are listed by reason, each with a count and the skill names, for example `Local changes`, `Versions not recorded`, `Missing source metadata`, `Missing branch - selection retained`, `Update failed` and `Clone failed`:
 

@@ -81,7 +81,7 @@ aiskills install owner/repo --agent all --project --global     # Both scopes, al
 
 ### Valid Agent Names
 
-`universal`, `claude`, `cursor`, `codex`, `gemini`, `windsurf`, `copilot`, or `all`
+`universal`, `claude`, `cursor`, `codex`, `antigravity`, `gemini`, `windsurf`, `copilot`, or `all`
 
 ## Named Branches
 
@@ -149,6 +149,22 @@ Tab to toggle, Shift+Tab to toggle all, Enter to submit.
 ## Duplicate Skill Names - Rename
 
 When the skill you are installing has a name that conflicts with an existing one - either with a skill already installed at the target location, or with another skill being installed in the same run - an interactive prompt offers to rename it. This lets you, for example, install the same skill more than once under different names, or keep both your existing version and a new one side by side.
+
+## Skill Groups
+
+When the source repository puts skills into groups with a plugin manifest, for example `.claude-plugin/marketplace.json`, `install` keeps the group of each skill and records it in `.aiskills.json`. The skill selection list shows a grouped skill as `group:skill`.
+
+- For Claude and Codex, a grouped skill is installed as `<group>/.claude-plugin/plugin.json` and `<group>/skills/<skill>/`. These agents show it as `group:skill`.
+- For the other agents, a grouped skill is installed flat as `<skill>/`.
+- When 2 groups have a skill with the same name, `install` asks what to do. `Rename` suggests `group-skill`. With `--yes`, `install` skips the second skill, prints a warning and lists the skipped skills at the end.
+- In the Claude and Codex directories, `install` refuses a group and a skill without a group that have the same name, because both need the same folder.
+- If you install a grouped skill for both Codex and Universal, `install` warns that Codex can list it two times.
+
+See [Skill Groups](../skill-groups.md) for the full rules.
+
+## Antigravity and Universal
+
+The Antigravity project folder `.agents/skills/` is the same folder as Universal. When you select both, `install` writes the skill there one time and prints a `Skipped: ...` line for the other agent. An Antigravity project install also updates the project `AGENTS.md`. See [Shared Project Folder with Universal](../supported-agents.md#shared-project-folder-with-universal).
 
 ## Overwrite Behavior
 

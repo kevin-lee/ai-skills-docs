@@ -149,4 +149,6 @@ After you select skills from the results, ai-skills asks what you want to do wit
 
 `read` and `list` loop back to the action menu so you can perform multiple actions on the same selection. `install` and `finish` end the flow. For local results, `install` is not offered because the skills are already installed.
 
-The `install` action clones through the same [Git authentication](../git-authentication.md) fallback chain that [`install`](./install.md) uses. Like `install`, it copies the skill without `.git` and records its version, so [`update`](./update.md#version-check) can skip it while its source is unchanged.
+Local results and their messages show a skill in a [group](../skill-groups.md) as `group:skill`.
+
+The `install` action clones through the same [Git authentication](../git-authentication.md) fallback chain that [`install`](./install.md) uses. Like `install`, it copies the skill without `.git` and records its version, so [`update`](./update.md#version-check) can skip it while its source is unchanged. It also keeps the skill's [group](../skill-groups.md) and uses the folder layout of each target agent, and it writes to the shared Antigravity and Universal project folder one time.
