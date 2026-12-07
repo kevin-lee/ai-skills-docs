@@ -6,9 +6,10 @@ title: Git Authentication
 
 # Git Authentication
 
-`install`, `update`, and `search` all clone through the same logic. For a `github.com` repository,
-in either URL form, it escalates through the available authentication methods instead of giving up
-after the first failure.
+`install`, `update`, `search` and `cleanup` all clone through the same logic. For a `github.com`
+repository, in any URL form (`https://github.com/...`, `git@github.com:...` or `git://github.com/...`),
+it escalates through the available authentication methods instead of giving up after the first
+failure.
 
 ## The Fallback Chain
 

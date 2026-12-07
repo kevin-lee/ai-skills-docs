@@ -68,13 +68,13 @@ aiskills sync skill1 skill2 skill3 --from global:claude --to codex --project   #
 
 The `--from` flag uses the format `<location>:<agent>` where:
 - `<location>` is either `project` or `global`
-- `<agent>` is one of: `universal`, `claude`, `cursor`, `codex`, `gemini`, `windsurf`, `copilot`
+- `<agent>` is one of: `universal`, `claude`, `cursor`, `codex`, `antigravity`, `gemini`, `windsurf`, `copilot`
 
 Examples: `project:claude`, `global:universal`, `global:cursor`
 
 ### Valid Agent Names for `--to`
 
-`universal`, `claude`, `cursor`, `codex`, `gemini`, `windsurf`, `copilot`, or `all`
+`universal`, `claude`, `cursor`, `codex`, `antigravity`, `gemini`, `windsurf`, `copilot`, or `all`
 
 ## Overwrite Behavior
 
@@ -96,7 +96,33 @@ When a synced skill's name conflicts with an existing one in the target - either
 - The skill folder is copied without any entry named `.git`, so a copy never becomes a Git repository of its own.
 - `.aiskills.json` is copied with the skill, so the copy keeps its source and version and can be updated with [`update`](./update.md).
 - `checkedAt` is dropped from copies made into a project directory, so a project that commits its skills does not get a diff on every run.
-- When a skill is synced under a new name, an unedited copy gets a new `installedHash` that includes the renamed `name`. An edited copy keeps its recorded hash, so `update` still reports it as **Local changes** and does not overwrite it without `--force`.
+- When a skill is synced under a new name, an unedited copy gets a new `installedHash` that includes the renamed `name`. An edited copy keeps its recorded hash, so `update` still reports it as **Local changes** and keeps it unless you select **Overwrite** in the prompt or pass `--overwrite-local`. See [Local Changes](./update.md#local-changes).
+- The `group` of a skill is copied too. `sync` uses the folder layout of the target agent, so a grouped skill goes into `<group>/skills/<skill>/` for Claude and Codex, and into `<skill>/` for the other agents. See [Skill Groups](../skill-groups.md).
+
+## Skill Groups
+
+A skill name can be `skill`, `group:skill` or `group`:
+
+```bash
+aiskills sync document-skills:pdf --from project:claude --to cursor --project   # One skill in a group
+aiskills sync document-skills --from project:claude --to codex --project        # All skills in a group
+```
+
+- With `--yes`, `sync` skips a skill whose name another group already uses in a flat target folder, and prints a warning.
+- `sync` refuses a skill or group that would need the same Claude or Codex folder as an existing group or skill with the same name. It prints an error and changes nothing.
+
+See [Clashes](../skill-groups.md#clashes).
+
+## Antigravity and Universal
+
+The Antigravity project folder `.agents/skills/` is the same folder as Universal. `sync` writes to the shared folder one time and prints a `Skipped: ...` line for the other agent. When the source and the target are the same folder, for example `--from project:universal --to antigravity --project`, `sync` copies nothing and deletes nothing. See [Shared Project Folder with Universal](../supported-agents.md#shared-project-folder-with-universal).
+
+To copy your Gemini skills to Antigravity:
+
+```bash
+aiskills sync --from project:gemini --to antigravity --project
+aiskills sync --from global:gemini --to antigravity --global
+```
 
 ## Examples
 

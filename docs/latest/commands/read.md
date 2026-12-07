@@ -53,6 +53,20 @@ aiskills read commit review-pr --agent claude --project
 
 When reading multiple skills, a visual separator is displayed between each skill's output.
 
+### Skills in a Group
+
+A skill name can be `skill`, `group:skill` or `group`:
+
+```bash
+aiskills read document-skills:pdf --agent claude --project  # One skill in a group
+aiskills read pdf --agent claude --project                  # The same skill, when no other group has a skill named pdf
+aiskills read document-skills --agent claude --project      # All skills in a group
+```
+
+A name that is in more than one group is an error that lists the choices, for example `one:review, two:review`. See [Skill Groups](../skill-groups.md).
+
+For a grouped skill, `Reading` shows `group:skill`.
+
 ## Options
 
 | Flag              | Short | Description                                 |
@@ -63,7 +77,7 @@ When reading multiple skills, a visual separator is displayed between each skill
 
 ### Valid Agent Names
 
-`universal`, `claude`, `cursor`, `codex`, `gemini`, `windsurf`, `copilot`, or `all`
+`universal`, `claude`, `cursor`, `codex`, `antigravity`, `gemini`, `windsurf`, `copilot`, or `all`
 
 ## Output
 
@@ -93,7 +107,7 @@ Skill read: commit
 
 | Field            | Meaning                                                            |
 |------------------|--------------------------------------------------------------------|
-| `Reading`        | The skill name as installed (its directory name)                   |
+| `Reading`        | The skill name as installed (its directory name), or `group:skill` for a skill in a [group](../skill-groups.md) |
 | `Base directory` | Path to the skill on disk (uses `~/` for paths under your home, and is annotated with `(from $ENV_VAR)` when the agent's [global directory is relocated](../supported-agents.md#custom-global-config-locations)) |
 | `sourceType`     | Origin type: `git` or `local`                                      |
 | `source`         | Origin reference (e.g. `owner/repo` for git, a path for local)     |
