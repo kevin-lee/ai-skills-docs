@@ -22,6 +22,8 @@ This command starts a local development server and opens up a browser window. Mo
 yarn build
 ```
 
+The build needs `latestVersion.json` and `src/pages/versionsArchived.json`, which the sbt `mdoc` task writes only when `CI=true`, so run `CI=true sbt docs/mdoc` first.
+
 This command generates static content into the `build` directory and can be served using any static contents hosting service.
 
 ## Deployment

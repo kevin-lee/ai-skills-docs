@@ -64,7 +64,9 @@ lazy val docs = (project in file("docs-gen-tmp/docs"))
           docsTools.writeVersionsArchived(websiteDir, latestVersion)
         case Some(_) | None =>
           logger.info(
-            s">> ${ciResult.yellow} so it will ${"not run".red} `${"writeLatestVersion".cyan}` and `${"writeVersionsArchived".cyan}`."
+            s""">> ${ciResult.yellow} so it will ${"not run".red} `${"writeLatestVersion".cyan}` and `${"writeVersionsArchived".cyan}`.
+               |>> The Docusaurus build needs ${"website/latestVersion.json".yellow} and ${"website/src/pages/versionsArchived.json".yellow}.
+               |>> It fails without them, unless they exist from an earlier `${"CI=true".green}` run (e.g. `${"CI=true sbt docs/mdoc".green}`).""".stripMargin
           )
       }
       mdoc.evaluated

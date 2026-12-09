@@ -4,6 +4,9 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 import LatestVersion from '@types/commonTypes';
 
+import fs from 'fs';
+import path from 'path';
+
 const algoliaConfig = require('./algolia.config.json');
 const googleAnalyticsConfig = require('./google-analytics.config.json');
 
@@ -15,8 +18,29 @@ const isEmptyObject = (obj: object) => Object.keys(obj).length === 0;
 const isSearchable = !isEmptyObject(algoliaConfig);
 const hasGoogleAnalytics = !isEmptyObject(googleAnalyticsConfig);
 
-import LatestVersionImported from './latestVersion.json';
-const latestVersionFound = LatestVersionImported as LatestVersion;
+// The sbt `mdoc` task writes these files only when `CI=true`.
+// `latestVersion.json` is read here and in `src/pages/versions.tsx`.
+// `src/pages/versionsArchived.json` is read in `src/pages/versions.tsx`.
+// Check them here, so a missing file stops the build with a clear message
+// instead of `MODULE_NOT_FOUND`.
+const requiredGeneratedJsonFiles = [
+  'latestVersion.json',
+  'src/pages/versionsArchived.json',
+];
+const missingGeneratedJsonFiles = requiredGeneratedJsonFiles.filter(
+  (file) => !fs.existsSync(path.join(__dirname, file)),
+);
+if (missingGeneratedJsonFiles.length > 0) {
+  throw new Error(
+    `The Docusaurus build needs these generated files, but they are missing:\n` +
+      missingGeneratedJsonFiles.map((file) => `  - website/${file}`).join('\n') +
+      `\nThe sbt \`mdoc\` task writes them only when CI=true.\n` +
+      `Run it with CI=true first, for example: CI=true sbt docs/mdoc\n` +
+      `(It needs the GitHub CLI \`gh\` with a logged-in account to get the version tags.)`,
+  );
+}
+
+const latestVersionFound = require('./latestVersion.json') as LatestVersion;
 
 const gtag = hasGoogleAnalytics ? { 'gtag': googleAnalyticsConfig } : null;
 
