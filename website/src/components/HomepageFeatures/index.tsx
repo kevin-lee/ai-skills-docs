@@ -17,7 +17,7 @@ const FeatureList: FeatureItem[] = [
     description: (
       <>
         ai-skills is a CLI tool to manage multiple AI agent skills
-        (<code>install</code>, <code>list</code>, <code>read</code>, <code>update</code>, <code>sync</code>, <code>remove</code>, <code>cleanup</code>).
+        (<code>install</code>, <code>list</code>, <code>search</code>, <code>read</code>, <code>update</code>, <code>sync</code>, <code>remove</code>, <code>cleanup</code>).
       </>
     ),
   },
