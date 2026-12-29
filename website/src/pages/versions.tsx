@@ -14,10 +14,10 @@ import Heading from '@theme/Heading';
 import {
   useVersions,
   useLatestVersion,
-  type Version,
+  type GlobalVersion,
 } from '@docusaurus/plugin-content-docs/client';
 
-import { ArchivedVersion, LatestVersion } from '@types/commonTypes';
+import type { ArchivedVersion, LatestVersion } from '../types/commonTypes';
 
 import VersionsArchived from './versionsArchived.json';
 
@@ -27,14 +27,14 @@ const latestVersionFound = LatestVersionImported as LatestVersion;
 export default function Version(): React.JSX.Element {
 
   const {siteConfig} = useDocusaurusContext();
-  const versions = useVersions();
-  const latestVersion = useLatestVersion();
+  const versions = useVersions(undefined);
+  const latestVersion = useLatestVersion(undefined);
   console.log(`latestVersion: ${JSON.stringify(latestVersion)}`);
   const currentVersion = versions.find((version) => version.name === 'current');
-  const pastVersions = versions.filter(
+  const pastVersions = (versions as ArchivedVersion[]).filter(
     (version) => version !== latestVersion && version.name !== 'current',
   )
-  .concat(VersionsArchived as ArchivedVersion[])
+  .concat(VersionsArchived)
   .sort((a, b) => {
     // console.log(`a: ${JSON.stringify(a)}, b: ${JSON.stringify(b)}`);
     if (!a.name.includes(".") || !b.name.includes(".")) {
@@ -98,7 +98,7 @@ export default function Version(): React.JSX.Element {
 
   const docLink = (path?: string) => path ? <Link to={path}>Documentation</Link> : <span>&nbsp;</span>;
 
-  const releaseLink = (version: Version | ArchivedVersion) => version.label !== "v0.x.0" ?
+  const releaseLink = (version: GlobalVersion | ArchivedVersion) => version.label !== "v0.x.0" ?
       <a href={`${repoUrl}/releases/tag/v${version.name}`}>Release Notes</a> :
       <a href={`${repoUrl}/releases/tag/v0.19.0`}>Release Notes</a>;
 
@@ -183,5 +183,3 @@ export default function Version(): React.JSX.Element {
     </Layout>
   );
 }
-
-export default Version;

@@ -1,11 +1,9 @@
-
-
-interface ArchivedVersion {
+export interface ArchivedVersion {
   name: string;
   label: string;
   path?: string;
 }
 
-interface LatestVersion {
+export interface LatestVersion {
   version: string;
 }

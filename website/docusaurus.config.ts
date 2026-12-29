@@ -2,7 +2,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
-import LatestVersion from '@types/commonTypes';
+import type {LatestVersion} from './src/types/commonTypes';
 
 import fs from 'fs';
 import path from 'path';
@@ -173,11 +173,8 @@ const config: Config = {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
     },
+    ...(isSearchable ? {algolia: algoliaConfig} : {}),
   } satisfies Preset.ThemeConfig,
 };
-
-if (isSearchable) {
-  config['themeConfig']['algolia'] = algoliaConfig;
-}
 
 export default config;

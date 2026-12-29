@@ -2,10 +2,11 @@
   // This file is not used in compilation. It is here just for a nice editor experience.
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": ".",
-//    "paths": {
-//      "@types/*": ["src/types/*"]
-//    }
+    // `@docusaurus/tsconfig` sets `baseUrl`, which TypeScript 6 deprecates. `null` removes it.
+    "baseUrl": null,
+    "paths": {
+      "@site/*": ["./*"]
+    }
   },
   "exclude": [".docusaurus", "build"]
 }
