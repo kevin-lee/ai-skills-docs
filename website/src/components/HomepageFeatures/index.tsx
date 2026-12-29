@@ -1,14 +1,23 @@
-import type {ReactNode} from 'react';
+import type {ComponentProps, ComponentType, ReactNode} from 'react';
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import styles from './styles.module.css';
 
 
-type FeatureItem = {
+type FeatureText = {
   title: string;
-  Svg: React.ComponentType<React.ComponentProps<'svg'>>;
   description: ReactNode;
 };
+
+type SvgFeature = FeatureText & {
+  Svg: ComponentType<ComponentProps<'svg'>>;
+};
+
+type PngFeature = FeatureText & {
+  Png: string;
+};
+
+type FeatureItem = SvgFeature | PngFeature;
 
 const FeatureList: FeatureItem[] = [
   {
@@ -42,7 +51,7 @@ const FeatureList: FeatureItem[] = [
   },
 ];
 
-function FeatureSvg({title, Svg, description}: FeatureItem) {
+function FeatureSvg({title, Svg, description}: SvgFeature) {
   return (
     <div className={clsx('col col--4')}>
       <div className="text--center">
@@ -56,7 +65,7 @@ function FeatureSvg({title, Svg, description}: FeatureItem) {
   );
 }
 
-function FeaturePng({Png, title, description}) {
+function FeaturePng({Png, title, description}: PngFeature) {
   return (
       <div className={clsx('col col--4')}>
         <div className="text--center">
@@ -76,7 +85,7 @@ export default function HomepageFeatures(): ReactNode {
       <div className="container">
         <div className="row">
           {FeatureList.map((props, idx) => (
-              props.hasOwnProperty('Svg') ?
+              'Svg' in props ?
                   <FeatureSvg key={idx} {...props} /> :
                   <FeaturePng key={idx} {...props} />
           ))}
